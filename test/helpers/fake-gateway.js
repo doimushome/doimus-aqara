@@ -8,6 +8,7 @@ function makeFakeApi(config = {}) {
     registered: [],
     updates: [],
     logs: [],
+    warnings: [],
     handlers: { command: null, action: null },
     disposed: 0,
     config,
@@ -39,6 +40,9 @@ function makeFakeApi(config = {}) {
     },
     log(level, message) {
       harness.logs.push({ level, message: String(message) });
+    },
+    reportWarning(code, message) {
+      harness.warnings.push({ code, message: String(message) });
     },
   };
 

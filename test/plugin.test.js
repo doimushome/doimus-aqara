@@ -416,6 +416,35 @@ test("an unreachable gateway marks its devices offline and backs the poll off", 
   assert.deepStrictEqual(h.stateOf(id("158d0000000001")), { online: true });
 });
 
+test("an unreachable gateway raises the offline warning once, and a rejected LAN key raises its own", async () => {
+  const { h, gw } = setup();
+  await startAndPoll(h, gw);
+
+  gw.connectError = "no get_id_list_ack reply from 192.168.1.50:9898 within 3000 ms";
+  await plugin.__pollOnce();
+  assert.ok(h.warnings.some((warning) => warning.code === "aqara_gateway_unreachable"));
+  await plugin.__pollOnce();
+  assert.strictEqual(
+    h.warnings.filter((warning) => warning.code === "aqara_gateway_unreachable").length,
+    1,
+    "the offline warning is not repeated on every failed poll",
+  );
+
+  gw.connectError = null;
+  await plugin.__pollOnce();
+
+  gw.writeErrors["158d0000000002"] = "the gateway rejected the LAN key (Invalid key)";
+  gw.readings["158d0000000002"].model = "ctrl_neutral2";
+  await h.command(id("158d0000000002", 1), "on", true);
+  assert.ok(h.warnings.some((warning) => warning.code === "aqara_invalid_key"));
+  await h.command(id("158d0000000002", 1), "on", false);
+  assert.strictEqual(
+    h.warnings.filter((warning) => warning.code === "aqara_invalid_key").length,
+    1,
+    "a repeated bad key does not spam the warning",
+  );
+});
+
 test("overlapping polls are guarded — one pass in flight at a time", async () => {
   const { h, gw } = setup();
   plugin.start(h.config, h.api);

@@ -66,9 +66,27 @@ function clamp(value, low, high) {
 }
 
 function numberOr(value, fallback) {
-  if (value === "" || value === null || value === undefined) return fallback;
+  if (value === undefined || value === null || value === "") return fallback;
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
+}
+
+function warnApi(current, code, message) {
+  if (current && current.api && typeof current.api.reportWarning === "function") {
+    current.api.reportWarning(code, message);
+  }
+}
+
+function warnInvalidKey(current, err) {
+  const message = String((err && err.message) || err || "");
+  if (!/invalid key|rejected the lan key/i.test(message)) return;
+  if (current.warnedKey) return;
+  current.warnedKey = true;
+  warnApi(
+    current,
+    "aqara_invalid_key",
+    "The gateway rejected the LAN key. Check the 16-character LAN key in the plugin settings.",
+  );
 }
 
 const IPV4 = /^(?:\d{1,3}\.){3}\d{1,3}$/;
@@ -332,11 +350,20 @@ async function doRefresh(current) {
       if (current.stopped) break;
       try {
         await syncGateway(current, gateway);
+        current.warnedOffline.delete(gateway.ip);
         reachable += 1;
       } catch (err) {
         gateway.online = false;
         log("warn", `${gateway.name || gateway.ip}: ${err.message}`);
         markGatewayOffline(current, gateway);
+        if (!current.warnedOffline.has(gateway.ip)) {
+          current.warnedOffline.add(gateway.ip);
+          warnApi(
+            current,
+            "aqara_gateway_unreachable",
+            `${gateway.name || gateway.ip} is not answering. Check that it is powered on and on the same network as the hub.`,
+          );
+        }
         // Drop the client so the next poll reconnects from scratch.
         try {
           if (gateway.client) gateway.client.close();
@@ -452,9 +479,11 @@ async function handleCommand(deviceId, key, value) {
       shortId: entry.shortId,
       data: payload,
     });
+    current.warnedKey = false;
     log("info", `Sent ${key}=${JSON.stringify(value)} to ${entry.name}; the gateway confirms on its next report.`);
   } catch (err) {
     log("error", `Failed to set ${key}=${JSON.stringify(value)} on ${entry.name}: ${err.message}`);
+    warnInvalidKey(current, err);
   }
 }
 
@@ -536,6 +565,7 @@ async function refreshDevice(params) {
     applyPatch(current, entry, patch);
     return { ok: true, message: `Refreshed ${entry.name}.` };
   } catch (err) {
+    warnInvalidKey(current, err);
     return { ok: false, message: `Could not read ${entry.name}: ${err.message}` };
   }
 }
@@ -577,6 +607,8 @@ function start(config, api) {
     gateways: [],
     devices: new Map(),
     unreportedModels: new Set(),
+    warnedOffline: new Set(),
+    warnedKey: false,
     timer: null,
     baseMs: parsed.pollMs,
     backoff: parsed.pollMs,
