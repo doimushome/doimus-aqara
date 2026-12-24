@@ -1,0 +1,29 @@
+{
+  "name": "doimus-aqara",
+  "version": "1.0.0",
+  "description": "Doimus plugin for Aqara / Lumi gateways over the local LAN protocol (UDP, no cloud)",
+  "license": "MIT",
+  "author": "Matteo Crippa",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "test_action": "testConfig",
+    "actions": [
+      {
+        "name": "aqara.device.refresh",
+        "label": "Refresh",
+        "scope": "device"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-aqara.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-aqara/issues",
+  "homepage": "https://github.com/doimushome/doimus-aqara#readme"
+}

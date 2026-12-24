@@ -1,0 +1,19 @@
+# gitleaks configuration — see https://github.com/gitleaks/gitleaks
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dependencies are not first-party source"
+paths = [
+  '''node_modules''',
+]
+
+# The test suite and its fixtures carry synthetic 16-character LAN keys and
+# 32-hex write keys (the vendor document's own worked example included), which
+# the generic-api-key rule would otherwise flag as credentials. They are not
+# real keys and cannot authenticate anything.
+[[rules]]
+id = "generic-api-key"
+  [rules.allowlist]
+  description = "synthetic LAN keys in fixtures"
+  paths = ['''^test/''']

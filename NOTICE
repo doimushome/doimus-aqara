@@ -1,0 +1,86 @@
+doimus-aqara
+Copyright (c) 2024-2026 Matteo Crippa
+
+This plugin is an independent, clean-room reimplementation of the local
+(LAN) Aqara / Lumi gateway integration surface for the Doimus hub.
+
+No code from any upstream project is included in this repository. The
+implementation was written from the publicly documented protocol facts
+listed below; only protocol constants, message shapes, model identifiers
+and state values — facts and interfaces, not copyrightable expression —
+were taken from the references.
+
+=====================================================================
+Upstream reference
+=====================================================================
+
+Project:    snOOrz/homebridge-aqara
+URL:        https://github.com/snOOrz/homebridge-aqara
+Licence:    ISC (as declared by the project's npm package metadata; the
+            repository itself carries no LICENSE file at the time of
+            writing)
+Copyright:  snOOrz and the homebridge-aqara contributors
+
+Statement of changes
+--------------------
+This plugin shares no code with homebridge-aqara. The Homebridge
+accessory layer was replaced entirely by the Doimus native plugin API
+(registerDevice / updateDeviceState / onCommand / onAction). The gateway
+transport was rewritten: one UDP socket per gateway with a serialised
+request queue, a multicast receiver for pushed reports, protocol-version
+detection, event-driven state plus a guarded poll fallback, per-gateway
+keystore-free multi-gateway support, stable device ids, and an explicit
+model table. No file, function or line of homebridge-aqara was copied.
+
+=====================================================================
+ISC licence text (the upstream project's licence)
+=====================================================================
+
+ISC License
+
+Copyright (c) snOOrz and the homebridge-aqara contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+=====================================================================
+Protocol references consulted (facts only, no code included)
+=====================================================================
+
+* "绿米网关局域网通信协议 V1.0.7" (Lumi gateway LAN communication
+  protocol, 2017-05-25) — the vendor's own protocol document, distributed
+  with eltonfan/aqara-dotnet-sdk
+  (https://github.com/eltonfan/aqara-dotnet-sdk, Apache-2.0). Source of
+  the discovery whois/iam exchange, the get_id_list / read / write / report
+  / heartbeat commands, the AES-128-CBC key derivation and its IV, and the
+  per-model payload keys and value ranges.
+* Danielhiversen/PyXiaomiGateway
+  (https://github.com/Danielhiversen/PyXiaomiGateway) — the community
+  implementation used by Home Assistant, for the protocol-version split
+  (proto 1 get_id_list/read_ack/write_ack + JSON-string `data`; proto 2
+  discovery/discovery_rsp/read_rsp/write_rsp + `params` array and top-level
+  `key`) and the "Invalid key" retry behaviour.
+* home-assistant/core, `homeassistant/components/xiaomi_aqara`
+  (https://github.com/home-assistant/core, Apache-2.0) — for the model
+  alias lists (`*.aq1`, `*.aq2`, `remote.*`), the battery millivolt-to-
+  percentage conversion and the alarm/curtain value semantics.
+* absent42/Aqara-LANLink (https://github.com/absent42/Aqara-LANLink, MIT)
+  — read to establish that modern Aqara hubs (M1S/M2/M3/E1) speak a
+  different, reverse-engineered "LANLink" protocol that authenticates with
+  an Aqara cloud session token rather than a LAN key. That protocol is NOT
+  implemented here; this note records why, and no code was taken from it.
+
+=====================================================================
+Licence of doimus-aqara
+=====================================================================
+
+MIT — see LICENSE.md.

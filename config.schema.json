@@ -1,0 +1,54 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "gateways": {
+        "type": "array",
+        "title": "Aqara gateways",
+        "add": "Add gateway",
+        "description": "Add one row per gateway that has the local (LAN) protocol enabled. Leave empty to install the plugin first and configure it afterwards.",
+        "items": {
+          "type": "object",
+          "title": "Gateway",
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "placeholder": "Hallway gateway",
+              "description": "Shown in Doimus as a prefix on this gateway's devices."
+            },
+            "ip": {
+              "type": "string",
+              "title": "Gateway IP",
+              "placeholder": "192.168.1.50",
+              "description": "The gateway's address on your network. Tap Scan to look for gateways on your LAN, or type it in and reserve it in your router.",
+              "discover": {
+                "action": "discover",
+                "params": {},
+                "labelKey": "name",
+                "valueKey": "ip",
+                "hint": "Tap Scan to look for Aqara gateways on your network"
+              }
+            },
+            "key": {
+              "type": "string",
+              "title": "LAN key",
+              "format": "password",
+              "description": "The 16-character LAN key the gateway displays once its local protocol is enabled. Stored encrypted on your hub and redacted from every API response; it never leaves your network — it is used only to sign the writes this plugin sends to this gateway.",
+              "helpUrl": "https://github.com/doimushome/doimus-aqara#setup"
+            }
+          }
+        }
+      },
+      "poll_seconds": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 30,
+        "minimum": 10,
+        "maximum": 300,
+        "advanced": true,
+        "description": "How often the gateway is re-read as a fallback. State changes also arrive by push (multicast) as soon as the gateway sends them."
+      }
+    }
+  }
+}
