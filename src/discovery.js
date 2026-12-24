@@ -38,7 +38,6 @@ function discoverGateways(options) {
     };
 
     timer = setTimeout(finish, timeoutMs);
-    if (typeof timer.unref === "function") timer.unref();
 
     socket.on("error", (err) => {
       log("warn", `LAN discovery failed: ${err.message}`);

@@ -167,7 +167,6 @@ class GatewayClient extends EventEmitter {
       waiter.timer = setTimeout(() => {
         waiter.reject(new Error(`no ${wants.join(" / ")} reply from ${this.ip}:${this.port} within ${this.timeoutMs} ms`));
       }, this.timeoutMs);
-      if (typeof waiter.timer.unref === "function") waiter.timer.unref();
       this.pending.add(waiter);
       this._send(text).catch((err) => waiter.reject(err));
     });
