@@ -103,9 +103,9 @@ function readConfig(raw) {
 
   for (const row of rows) {
     const entry = row && typeof row === "object" ? row : {};
-    const name = String(entry.name === null || entry.name === undefined ? "" : entry.name).trim();
-    const ip = String(entry.ip === null || entry.ip === undefined ? "" : entry.ip).trim();
-    const key = String(entry.key === null || entry.key === undefined ? "" : entry.key).trim();
+    const name = String(entry.name ?? "").trim();
+    const ip = String(entry.ip ?? "").trim();
+    const key = String(entry.key ?? "").trim();
 
     const label = name || ip || "a gateway entry";
     if (!ip) {
@@ -273,9 +273,7 @@ async function syncGateway(current, gateway) {
 
   const listing = await client.listDevices();
   gateway.gatewayId = gatewayIdFor(gateway, listing.gatewaySid);
-  gateway.proto = listing.proto;
   gateway.protoMajor = listing.protoMajor;
-  gateway.online = true;
 
   const seen = new Set();
   const unresolved = new Set();
@@ -324,7 +322,6 @@ async function syncGateway(current, gateway) {
 }
 
 function noteUnsupported(current, model) {
-  if (!current.unreportedModels) current.unreportedModels = new Set();
   if (current.unreportedModels.has(model)) return;
   current.unreportedModels.add(model);
   log("warn", `Unsupported Aqara model "${model}" — skipped (not mapped to a Doimus device; see README "Supported devices")`);
@@ -353,7 +350,6 @@ async function doRefresh(current) {
         current.warnedOffline.delete(gateway.ip);
         reachable += 1;
       } catch (err) {
-        gateway.online = false;
         log("warn", `${gateway.name || gateway.ip}: ${err.message}`);
         markGatewayOffline(current, gateway);
         if (!current.warnedOffline.has(gateway.ip)) {
@@ -433,7 +429,7 @@ function handlePush(current, frame, rinfo) {
     log("debug", `Ignoring a multicast frame from ${rinfo && rinfo.address} — not one of the configured gateways`);
     return;
   }
-  const payload = protocol.decodePayload(frame, gateway.protoMajor || 1);
+  const payload = protocol.decodePayload(frame);
   const entries = devicesForSid(current, gateway, frame.sid);
   if (!entries.length) {
     log("debug", `Report for an unknown device sid ${frame.sid} (${frame.model || "no model"}) — the next poll will pick it up`);
@@ -633,9 +629,7 @@ function start(config, api) {
     key: entry.key,
     client: null,
     gatewayId: null,
-    proto: null,
     protoMajor: 1,
-    online: false,
   }));
 
   const current = state;

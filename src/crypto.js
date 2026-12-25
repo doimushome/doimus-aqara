@@ -84,8 +84,6 @@ function decryptWriteKey(key, writeKey) {
 
 module.exports = {
   AES_IV,
-  KEY_LENGTH,
-  TOKEN_LENGTH,
   WRITE_KEY_HEX_LENGTH,
   validateKey,
   deriveWriteKey,

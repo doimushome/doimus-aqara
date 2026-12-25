@@ -50,7 +50,7 @@ class GatewayClient extends EventEmitter {
 
   // ── Socket ─────────────────────────────────────────────────────────────────
 
-  async open() {
+  async connect() {
     if (this.socket || this.closed) return;
     let socket = null;
     try {
@@ -95,10 +95,6 @@ class GatewayClient extends EventEmitter {
         resolve(socket);
       });
     });
-  }
-
-  async connect() {
-    await this.open();
   }
 
   close() {
@@ -234,7 +230,7 @@ class GatewayClient extends EventEmitter {
     // is the one case worth the extra round trip.
     if (!frame.proto_version && frame.cmd === "get_id_list_ack" && this.gatewaySid) {
       try {
-        const gateway = await this._read(this.gatewaySid);
+        const gateway = await this.readDevice(this.gatewaySid);
         const version = gateway.payload ? gateway.payload.proto_version : null;
         if (version) {
           this.proto = String(version);
@@ -254,9 +250,9 @@ class GatewayClient extends EventEmitter {
     };
   }
 
-  async _read(sid) {
+  async readDevice(sid) {
     const frame = await this._request(protocol.buildReadCmd(sid), ["read_ack", "read_rsp"]);
-    const payload = protocol.decodePayload(frame, this.protoMajor || 1);
+    const payload = protocol.decodePayload(frame);
     const error = protocol.errorText(payload, frame);
     if (error) throw new Error(`gateway refused the read of ${sid}: ${error}`);
     return {
@@ -266,10 +262,6 @@ class GatewayClient extends EventEmitter {
       payload,
       frame,
     };
-  }
-
-  readDevice(sid) {
-    return this._read(sid);
   }
 
   async writeDevice({ sid, model, shortId, data }) {
@@ -290,13 +282,13 @@ class GatewayClient extends EventEmitter {
       );
 
     let frame = await send();
-    let payload = protocol.decodePayload(frame, this.protoMajor || 1);
+    let payload = protocol.decodePayload(frame);
     if (protocol.isInvalidKey(frame, payload)) {
       // A rotated token looks exactly like a wrong key; refetch it once.
       this.log("warn", `${this.name}: the gateway rejected the write key — refreshing the token and retrying`);
       await this.listDevices();
       frame = await send();
-      payload = protocol.decodePayload(frame, this.protoMajor || 1);
+      payload = protocol.decodePayload(frame);
     }
     if (protocol.isInvalidKey(frame, payload)) {
       throw new Error("the gateway rejected the LAN key (Invalid key) — check the 16-character LAN key in the plugin settings");

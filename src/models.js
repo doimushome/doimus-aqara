@@ -231,8 +231,7 @@ const MODELS = {
 };
 
 function channelsFor(entry, protoMajor) {
-  const table = entry.channels;
-  if (!table) return [{ index: 1, field: null, count: 1 }];
+  const table = entry.channels || {};
   const major = protoMajor >= 2 ? 2 : 1;
   const raw = table[major] || table[1] || [];
   const fields = Array.isArray(raw) ? raw : [raw];
@@ -259,7 +258,7 @@ function buildSpec(model, entry, family, channels) {
     icon: family.icon,
     capabilities: family.capabilities.slice(),
     defaults: { ...family.defaults },
-    activity: family.activity ? JSON.parse(JSON.stringify(family.activity)) : undefined,
+    activity: family.activity ? structuredClone(family.activity) : undefined,
     channels,
   };
 }
@@ -443,15 +442,9 @@ function commandPayload(spec, channel, key, value, protoMajor) {
 }
 
 module.exports = {
-  FAMILIES,
   MODELS,
-  BUTTON_EVENTS,
-  BATTERY_MIN_MV,
-  BATTERY_MAX_MV,
-  BATTERY_LOW_PERCENT,
   specFor,
   translate,
   commandPayload,
   voltageToBattery,
-  hundredths,
 };

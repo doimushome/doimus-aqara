@@ -51,9 +51,6 @@ function discoverGateways(options) {
       if (!ip || found.has(ip)) return;
       found.set(ip, {
         ip,
-        port: Number(frame.port) || protocol.PORT,
-        sid: frame.sid ? String(frame.sid) : "",
-        model: frame.model ? String(frame.model) : "gateway",
         name: `Aqara gateway ${frame.sid ? String(frame.sid) : ip}`,
       });
     });

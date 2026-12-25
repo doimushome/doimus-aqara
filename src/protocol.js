@@ -63,8 +63,7 @@ function trimKeys(object) {
 
 // The device payload lives in a JSON *string* on proto 1 and in a `params`
 // array of one object on proto 2. Both are folded into one flat object.
-// eslint-disable-next-line no-unused-vars
-function decodePayload(frame, protoMajor) {
+function decodePayload(frame) {
   const source = frame || {};
   const out = {};
   const merge = (value) => {
@@ -174,16 +173,13 @@ module.exports = {
   MULTICAST_ADDRESS,
   DISCOVERY_PORT,
   WHOIS,
-  GATEWAY_MODELS,
   isGatewayModel,
   parseFrame,
-  trimKeys,
   decodePayload,
   sidsFromFrame,
   protoMajorOf,
   buildReadCmd,
   buildWriteCmd,
-  stringifyValues,
   isInvalidKey,
   errorText,
 };
