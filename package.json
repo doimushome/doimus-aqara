@@ -1,6 +1,6 @@
 {
   "name": "doimus-aqara",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Doimus plugin for Aqara / Lumi gateways over the local LAN protocol (UDP, no cloud)",
   "license": "MIT",
   "author": "Matteo Crippa",
